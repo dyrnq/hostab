@@ -21,7 +21,13 @@ tabled = "0.22"
 fs4 = "1.1"
 thiserror = "2"
 chrono = { version = "0.4", features = ["serde"] }
-ureq = { version = "3.5", features = ["json"] }
+# ureq 3.6.0 把 rustls 的加密后端从 ring 换成了 aws-lc-rs（为了混合 PQC 密钥交换），
+# 代价是编译期多一个 C 工具链：AWS-LC 的 x86_64 汇编要 NASM，而 GitHub 的 macOS
+# runner 镜像里没有 NASM —— 发版矩阵里的 x86_64-apple-darwin 会直接编不过。
+# 先钉在 3.5.x（还是 ring）。真要上 3.6，有两条路：CI 的 macOS job 加一行
+# `brew install nasm`（跟上游默认后端走），或者照 ureq 文档改用
+# `rustls-no-provider` + 自己带 ring —— 但那个 feature 上游标成 unstable。
+ureq = { version = "~3.5", features = ["json"] }
 libc = "0.2"
 axum = "0.8"
 tower-http = { version = "0.7", features = ["cors", "limit"] }
